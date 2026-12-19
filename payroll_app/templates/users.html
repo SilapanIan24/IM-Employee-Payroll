@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h2>User Management</h2>
+
+<form method="POST" action="{{ url_for('add_user') }}" class="card">
+    <input type="text" name="username" placeholder="Username" required>
+    <input type="text" name="full_name" placeholder="Full Name" required>
+    <input type="password" name="password" placeholder="Password" required>
+    <select name="role">
+        <option value="staff">staff</option>
+        <option value="admin">admin</option>
+    </select>
+    <label><input type="checkbox" name="is_active" value="1" checked> Active</label>
+    <button type="submit" class="btn">Add User</button>
+</form>
+
+<table class="crud-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Full Name</th>
+            <th>Role</th>
+            <th>Active</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ u.full_name }}</td>
+            <td>{{ u.role }}</td>
+            <td>{{ 'Yes' if u.is_active else 'No' }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('update_user', user_id=u.id) }}" style="display:inline;">
+                    <input type="text" name="full_name" value="{{ u.full_name }}" required style="width:120px;">
+                    <select name="role">
+                        <option value="staff" {% if u.role == 'staff' %}selected{% endif %}>staff</option>
+                        <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+                    </select>
+                    <input type="password" name="password" placeholder="New password (optional)" style="width:150px;">
+                    <label><input type="checkbox" name="is_active" value="1" {% if u.is_active %}checked{% endif %}> Active</label>
+                    <button type="submit" class="btn">Update</button>
+                </form>
+                {% if u.id != session.get('user_id') %}
+                <form method="POST" action="{{ url_for('delete_user', user_id=u.id) }}" style="display:inline;" onsubmit="return confirmDelete('{{ u.username }}');">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

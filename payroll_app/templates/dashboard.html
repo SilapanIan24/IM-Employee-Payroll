@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+<div class="kpi-grid">
+    <div class="kpi"><span>Total Employees</span><strong>{{ emp_kpi.total_employees or 0 }}</strong></div>
+    <div class="kpi"><span>Departments</span><strong>{{ dept_kpi.total_departments or 0 }}</strong></div>
+    <div class="kpi"><span>Active / On Leave</span><strong>{{ emp_kpi.active_employees or 0 }} / {{ emp_kpi.on_leave_employees or 0 }}</strong></div>
+    <div class="kpi"><span>Total Net Payroll</span><strong>{{ "%.2f"|format(pay_kpi.total_net or 0) }}</strong></div>
+    <div class="kpi"><span>Gross / Deductions</span><strong>{{ "%.2f"|format(pay_kpi.total_gross or 0) }} / {{ "%.2f"|format(pay_kpi.total_deductions or 0) }}</strong></div>
+    <div class="kpi"><span>Payroll Records</span><strong>{{ pay_kpi.total_records or 0 }}</strong></div>
+    <div class="kpi"><span>Present / Absent / Leave</span><strong>{{ att_kpi.present_cnt or 0 }} / {{ att_kpi.absent_cnt or 0 }} / {{ att_kpi.leave_cnt or 0 }}</strong></div>
+    <div class="kpi"><span>Overtime Hours</span><strong>{{ att_kpi.ot_hours or 0 }}</strong></div>
+</div>
+
+<div class="chart-grid">
+    <div class="card"><canvas id="deptChart"></canvas></div>
+    <div class="card"><canvas id="histChart"></canvas></div>
+    <div class="card"><canvas id="attChart"></canvas></div>
+    <div class="card"><canvas id="periodChart"></canvas></div>
+</div>
+
+<script>
+const deptData = {{ dept_chart|tojson }};
+const histData = {{ net_hist|tojson }};
+const attData = {{ att_chart|tojson }};
+const periodData = {{ period_chart|tojson }};
+
+new Chart(document.getElementById('deptChart'), {
+    type: 'bar',
+    data: { labels: deptData.map(r => r.label), datasets: [{ label: 'Net Pay by Dept', data: deptData.map(r => Number(r.total)), backgroundColor: '#666' }] }
+});
+new Chart(document.getElementById('histChart'), {
+    type: 'bar',
+    data: { labels: histData.map(r => r.bucket), datasets: [{ label: 'Net Pay Distribution', data: histData.map(r => r.cnt), backgroundColor: '#888' }] },
+    options: { scales: { x: { grid: { display: false } } } }
+});
+new Chart(document.getElementById('attChart'), {
+    type: 'pie',
+    data: { labels: attData.map(r => r.status), datasets: [{ data: attData.map(r => r.cnt), backgroundColor: ['#4a4a4a', '#8c8c8c', '#c4c4c4'] }] }
+});
+new Chart(document.getElementById('periodChart'), {
+    type: 'line',
+    data: { labels: periodData.map(r => r.label), datasets: [{ label: 'Payroll by Period', data: periodData.map(r => Number(r.total)), borderColor: '#333', fill: false }] }
+});
+</script>
+{% endblock %}

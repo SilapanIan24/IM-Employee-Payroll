@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Filter / Search{% endblock %}
+{% block content %}
+<h2>Filter / Search</h2>
+<form method="GET" class="card no-print">
+    <input type="text" name="q" placeholder="Employee # or Name" value="{{ request.args.get('q', '') }}">
+    <select name="department_id">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+            <option value="{{ d.department_id }}" {% if request.args.get('department_id') == d.department_id|string %}selected{% endif %}>{{ d.department_name }}</option>
+        {% endfor %}
+    </select>
+    <select name="employment_status">
+        <option value="">All Status</option>
+        {% for s in ['Active', 'On Leave', 'Separated'] %}
+            <option value="{{ s }}" {% if request.args.get('employment_status') == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+    </select>
+    <select name="period_id">
+        <option value="">All Pay Periods</option>
+        {% for p in periods %}
+            <option value="{{ p.period_id }}" {% if request.args.get('period_id') == p.period_id|string %}selected{% endif %}>{{ p.period_label }}</option>
+        {% endfor %}
+    </select>
+    <input type="date" name="work_date" value="{{ request.args.get('work_date', '') }}">
+    <button type="submit" class="btn">Filter</button>
+</form>
+
+<table id="searchTable">
+    <thead>
+        <tr>
+            <th>Emp #</th><th>Name</th><th>Department</th><th>Status</th>
+            <th>Pay Period</th><th>Net Pay</th><th>Work Date</th><th>Att. Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in results %}
+        <tr>
+            <td>{{ r.employee_no }}</td>
+            <td>{{ r.employee_name }}</td>
+            <td>{{ r.department_name }}</td>
+            <td>{{ r.employment_status }}</td>
+            <td>{{ r.period_label or '-' }}</td>
+            <td>{{ "%.2f"|format(r.net_pay) if r.net_pay is not none else '-' }}</td>
+            <td>{{ r.work_date or '-' }}</td>
+            <td>{{ r.attendance_status or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

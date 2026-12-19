@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="card no-print">
+    <form method="GET">
+        <select name="report_type">
+            <option value="register" {% if report_type == 'register' %}selected{% endif %}>Payroll Register</option>
+            <option value="payslip" {% if report_type == 'payslip' %}selected{% endif %}>Employee Payslip</option>
+            <option value="attendance" {% if report_type == 'attendance' %}selected{% endif %}>Attendance Summary</option>
+        </select>
+        <input type="text" name="employee_no" placeholder="Employee #" value="{{ request.args.get('employee_no', '') }}">
+        <input type="date" name="start_date" value="{{ request.args.get('start_date', '') }}">
+        <input type="date" name="end_date" value="{{ request.args.get('end_date', '') }}">
+        <button type="submit" class="btn">Generate</button>
+        <button type="button" class="btn" onclick="window.print()">Print / Save as PDF</button>
+    </form>
+</div>
+
+{% if report_type == 'payslip' %}
+    <h2>Employee Payslip Report</h2>
+    <p>Generated: {{ generated_at }}</p>
+    {% for r in rows %}
+    <div class="card">
+        <strong>{{ r.employee_no }} - {{ r.employee_name }}</strong> ({{ r.department_name }})<br>
+        Pay Period: {{ r.period_label }} ({{ r.period_start }} to {{ r.period_end }})<br>
+        Basic: {{ "%.2f"|format(r.basic_pay) }} |
+        OT: {{ "%.2f"|format(r.overtime_pay) }} |
+        Allowances: {{ "%.2f"|format(r.allowances) }} |
+        Gross: {{ "%.2f"|format(r.gross_pay) }} |
+        Deductions: {{ "%.2f"|format(r.deductions) }} |
+        <strong>Net Pay: {{ "%.2f"|format(r.net_pay) }}</strong>
+    </div>
+    {% else %}
+    <p>No payslip records found.</p>
+    {% endfor %}
+
+{% elif report_type == 'attendance' %}
+    <h2>Attendance Summary Report</h2>
+    <p>Generated: {{ generated_at }}</p>
+    <table>
+        <thead>
+            <tr><th>Emp #</th><th>Name</th><th>Department</th><th>Work Date</th><th>Hours</th><th>OT Hours</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            {% for r in rows %}
+            <tr>
+                <td>{{ r.employee_no }}</td>
+                <td>{{ r.employee_name }}</td>
+                <td>{{ r.department_name }}</td>
+                <td>{{ r.work_date }}</td>
+                <td>{{ r.hours_worked }}</td>
+                <td>{{ r.overtime_hours }}</td>
+                <td>{{ r.attendance_status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">No attendance records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+{% else %}
+    <h2>Payroll Register Report</h2>
+    <p>Generated: {{ generated_at }}</p>
+    <table>
+        <thead>
+            <tr><th>Emp #</th><th>Name</th><th>Department</th><th>Period</th><th>Gross</th><th>Deductions</th><th>Net Pay</th></tr>
+        </thead>
+        <tbody>
+            {% for r in rows %}
+            <tr>
+                <td>{{ r.employee_no }}</td>
+                <td>{{ r.employee_name }}</td>
+                <td>{{ r.department_name }}</td>
+                <td>{{ r.period_label }}</td>
+                <td>{{ "%.2f"|format(r.gross_pay) }}</td>
+                <td>{{ "%.2f"|format(r.deductions) }}</td>
+                <td>{{ "%.2f"|format(r.net_pay) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">No payroll records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

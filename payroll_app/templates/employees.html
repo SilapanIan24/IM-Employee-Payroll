@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<h2>Employees</h2>
+
+{% if session.get('role') == 'admin' %}
+<form method="POST" action="{{ url_for('add_employee') }}" class="card">
+    <input type="text" name="employee_no" placeholder="EMP-0026" required>
+    <input type="text" name="employee_name" placeholder="Full Name" required>
+    <select name="department_id" required>
+        <option value="">Select Department</option>
+        {% for d in departments %}
+            <option value="{{ d.department_id }}">{{ d.department_name }}</option>
+        {% endfor %}
+    </select>
+    <input type="text" name="position_title" placeholder="Position">
+    <select name="employment_status">
+        <option value="Active">Active</option>
+        <option value="On Leave">On Leave</option>
+        <option value="Separated">Separated</option>
+    </select>
+    <input type="date" name="date_hired">
+    <button type="submit" class="btn">Add Employee</button>
+</form>
+{% endif %}
+
+<table class="crud-table">
+    <thead>
+        <tr>
+            <th>Emp #</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Position</th>
+            <th>Status</th>
+            <th>Date Hired</th>
+            {% if session.get('role') == 'admin' %}
+            <th>Actions</th>
+            {% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in employees %}
+        <tr>
+            <td>{{ e.employee_no }}</td>
+            <td>{{ e.employee_name }}</td>
+            <td>{{ e.department_name }}</td>
+            <td>{{ e.position_title or '-' }}</td>
+            <td>{{ e.employment_status }}</td>
+            <td>{{ e.date_hired or '-' }}</td>
+            {% if session.get('role') == 'admin' %}
+            <td>
+                <form method="POST" action="{{ url_for('update_employee', emp_id=e.employee_id) }}" style="display:inline;">
+                    <input type="text" name="employee_no" value="{{ e.employee_no }}" required style="width:85px;">
+                    <input type="text" name="employee_name" value="{{ e.employee_name }}" required style="width:110px;">
+                    <select name="department_id" required>
+                        {% for d in departments %}
+                            <option value="{{ d.department_id }}" {% if d.department_id == e.department_id %}selected{% endif %}>{{ d.department_name }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="text" name="position_title" value="{{ e.position_title or '' }}" style="width:90px;">
+                    <select name="employment_status">
+                        {% for s in ['Active', 'On Leave', 'Separated'] %}
+                            <option value="{{ s }}" {% if e.employment_status == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="date" name="date_hired" value="{{ e.date_hired or '' }}">
+                    <button type="submit" class="btn">Update</button>
+                </form>
+                <form method="POST" action="{{ url_for('delete_employee', emp_id=e.employee_id) }}" style="display:inline;" onsubmit="return confirmDelete('{{ e.employee_no }}');">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

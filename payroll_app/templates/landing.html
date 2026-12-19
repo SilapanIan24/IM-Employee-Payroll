@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Employee Payroll & Attendance{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Employee Payroll & Attendance System</h1>
+    <p>Manage departments, employees, attendance, payroll records, and reports with role-based access.</p>
+    <a href="{{ url_for('login') }}" class="btn">Login</a>
+</div>
+{% endblock %}

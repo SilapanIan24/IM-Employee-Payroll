@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 380px; margin: 40px auto;">
+    <h2>Login</h2>
+    <form method="POST" action="{{ url_for('login') }}">
+        <p>
+            <label>Username</label><br>
+            <input type="text" name="username" required style="width: 100%;">
+        </p>
+        <p>
+            <label>Password</label><br>
+            <input type="password" name="password" required style="width: 100%;">
+        </p>
+        <button type="submit" class="btn" style="width: 100%;">Sign In</button>
+    </form>
+</div>
+{% endblock %}

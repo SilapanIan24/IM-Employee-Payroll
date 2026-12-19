@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+<h2>Departments</h2>
+
+{% if session.get('role') == 'admin' %}
+<form method="POST" action="{{ url_for('add_department') }}" class="card">
+    <input type="text" name="department_name" placeholder="New department name" required>
+    <button type="submit" class="btn">Add Department</button>
+</form>
+{% endif %}
+
+<table class="crud-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Department Name</th>
+            {% if session.get('role') == 'admin' %}
+            <th>Actions</th>
+            {% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in departments %}
+        <tr>
+            <td>{{ d.department_id }}</td>
+            <td>{{ d.department_name }}</td>
+            {% if session.get('role') == 'admin' %}
+            <td>
+                <form method="POST" action="{{ url_for('update_department', dept_id=d.department_id) }}" style="display:inline;">
+                    <input type="text" name="department_name" value="{{ d.department_name }}" required>
+                    <button type="submit" class="btn">Update</button>
+                </form>
+                <form method="POST" action="{{ url_for('delete_department', dept_id=d.department_id) }}" style="display:inline;" onsubmit="return confirmDelete('{{ d.department_name }}');">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
